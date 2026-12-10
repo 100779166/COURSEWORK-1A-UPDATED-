@@ -1,0 +1,85 @@
+class wigPan
+{
+  float panCentreX,panCentreY,size;   // size = diameter
+  float panval;                    // Pan stereo where 0 is left, 0.5 is centre, and 1 is right
+  boolean active,isdirty;          //relevant to the draw() section isdirty is a true/false flag
+  
+  float startY,startVal;       //mousepressed() function which indicates mouse height and panbtn value
+  //when clicked and update() reads them
+
+  wigPan(float _panCentreX,float _panCentreY,float _size) //constructor which provides 
+ // starting values for wigPan identical to wigBtn(int _x,int _y,int _size) 
+ 
+  {
+    panCentreX = _panCentreX;
+    panCentreY = _panCentreY;
+    size = _size;
+    panval = 0.5;
+    active = false;
+    isdirty = false;
+  }
+
+  void draw()
+  {
+    fill(100); //dark grey base colour
+    ellipse(panCentreX,panCentreY,size,size);  
+    
+    float pointerAngle = radians(map(panval,0,1,-135,135));  //the pan value is an angle now (135 degrees)        
+    //map(value,start1,stop1,start2,stop2) converts a number from one range, which is 0 to 1 here 
+    //to another range, being an angle sweep of 135 degrees either way.
+    
+    stroke(255);  //the pointer itself is white
+    strokeWeight(2);
+    line(panCentreX,panCentreY,panCentreX+sin(pointerAngle)*size*0.45,panCentreY-cos(pointerAngle)*size*0.45);  
+     //x1,y1 is at the centre of panbtn,'panCentre'
+     //x2 = x1 + sin(a) gives positive angles to the right and negative to the left so 0 when straight up
+     //y2 = y1 - cos(a) is 1 when the angle is 0, so - means it points upwards
+     //
+    noStroke();  //resets as stroke(2) above 
+    fill(255);   //fill is stated again or else the letters would be dark grey
+    textSize(8);
+   
+    textAlign(CENTER,CENTER); 
+    text("L",panCentreX-size/2-5,panCentreY); //the letters are equally spaced +/- of the panBtns, 12.5 px away from panCentreX                 
+    text("R",panCentreX+size/2+5,panCentreY); 
+    textAlign(LEFT,BASELINE); //reset back to original state, left edge of text(x) 
+    //and baseline which the text sits on (y is the height of the line)
+    
+    stroke(128);       //reset as faders don't set a strke so it uses the settings
+    strokeWeight(1);   //before, which was noStroke() so would lose their outline
+  
+  }
+
+  void update()
+  {
+    if(active)       //if dragging isdirty=true
+    {
+      panval = startVal + (startY-mouseY)/80.0;       //StartY-mouseY is how far UP the mouse has moved from clicking(pixel pos) to releasing
+     //startVal is the pan value when first clicked and to convert from pixels back to pan by 80, chosen due to height of faders
+     //with a high sensitivityso 80 px takes the pointer from -135 to +135 degrees in void draw()
+      panval = constrain(panval,0.0,1.0); //constrain(panval,low,high) keeps the drag within range of 0-1
+      isdirty = true; //every frame draw() in the main sketch runs update()
+    //but is only called when there is a change
+    //isdirty flag starts as false in the constructor above, meaning there is nothing to send,
+    //update() isdirty is turned on, which is read by the main sketch in the 
+    //draw function and then set to false again
+}
+  }
+
+  void mousePressed()
+  {
+        
+   if(mouseX > panCentreX-size/2 && mouseX < panCentreX+size/2 && mouseY > panCentreY-size/2 && mouseY<panCentreY+size/2 )
+   
+    {
+      active = true; //when panbtn is being dragged so update() follows the mouse
+      startY = mouseY;  //what is the mouse height 
+      startVal = panval;  //what is the panbtbs value at the click
+    }
+  }
+
+  void mouseReleased()
+  {
+    active = false;  //all buttons set to false when releasing the mouse
+  }
+}
