@@ -1,0 +1,143 @@
+class wigFader 
+
+{ 
+
+  int x,y,w,h; 
+
+  color onc,offc; 
+
+  color curc; 
+
+  float faderval,dB; 
+
+  boolean faderactive,isdirty; 
+
+  String trackname; 
+
+  wigFader(int _x, int _y, int _w, int _h) 
+
+  { 
+
+    trackname = new String(); 
+
+    //setup position and size of fader 
+
+    x = _x; 
+
+    y = _y; 
+
+    w = _w; 
+
+    h = _h; 
+
+    //choose colours - swapped them for this example! 
+
+    onc = 255; 
+
+    offc = 96; 
+
+    curc = 255; 
+
+    //set faderactive to false 
+
+    faderactive = false; 
+
+    faderval = 0.5; 
+
+  }  
+
+  void draw() 
+
+  { 
+
+    //just draw a single rectangle using the off colour 
+
+    fill(offc); 
+
+    rect(x,y,w,h); 
+
+    //draw another rectangle over the top proportional to the faderval 
+
+    // 
+
+    fill(onc); 
+
+    rect(x,y+h*(1-faderval),w,h*faderval); 
+
+    fill(255);       //print value of fader on screen 
+
+    textSize(10); 
+
+    if(dB>-150.0) 
+
+      text(nfp(dB,1,1),x-3,y+h+textAscent()); //bug fix from h to y+h as this is the
+//    bottom of the fader, was previously h+35, baseline now sits at y+h (textAcent moved this down), the letterrs
+// need to stand on the baseline  y+h+textAscent adds additional pixels
+   
+    else 
+
+      text("-oo",x-3,h+textAscent()); 
+
+  }  
+
+  void update() 
+
+  { 
+
+    //is the mouse button pressed and inside our rectangle 
+
+    //if(mousePressed && mouseX > x && mouseX < x+w && mouseY > y && mouseY < y+h) 
+
+    if(faderactive) 
+
+    { 
+
+      //fader value needs to be between 0 and 1.  So get the current 
+
+      //mouseY position, take away the starting y position of the rect 
+
+      //and then divide by the height of our rect.  As y coords get bigger 
+
+      //when travelling down, we get 1 minus this value to make it go  
+
+      //the other way around! 
+
+      faderval = 1.0 - (mouseY-y)/(float)h; 
+
+      faderval = constrain(faderval,0.0,1.0); 
+
+      //change the colour to show we've 'hit' the fader 
+
+      curc = onc; 
+
+      isdirty = true; 
+
+    }       
+
+    else  //if mouse isn't inside our rect and/or mouse button pressed... 
+
+      curc = offc; 
+
+  } 
+
+  void mousePressed() 
+
+  { 
+
+    if(mouseX > x && mouseX < x+w && mouseY > y && mouseY < y+h) 
+
+      faderactive = true; 
+
+  } 
+
+  void mouseReleased() 
+
+  { 
+
+    faderactive = false;   
+
+  } 
+
+   
+
+} 
